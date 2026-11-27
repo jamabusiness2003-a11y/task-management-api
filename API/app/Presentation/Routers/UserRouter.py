@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, status
-from app.Presentation.Schemas.UserSchema import UserResponse, UserCreate
+from app.Presentation.Schemas.UserSchema import UserCreate
+from app.Presentation.Responses.UserResponse import UserResponse
 from app.DataAccess.memories_data import USERS
 from app.DataAccess.Repositories.UserRepository import UserRepository
 from app.Business.Services.UserService import UserService
