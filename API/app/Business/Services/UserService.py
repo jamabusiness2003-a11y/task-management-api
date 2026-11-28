@@ -29,12 +29,9 @@ class UserService:
         
         UserRule.validate_email_format(user.email)
 
-        existingUser = self._user_repository.retrieve_by_id(user.id)
         existingUsername = self._user_repository.retrieve_by_username(user.username)
         existingEmail = self._user_repository.retrieve_by_email(user.email)
 
-        if existingUser is not None:
-            raise UserIdAlreadyExistsException("User with the same identifier already exists.")
         if existingUsername is not None:
             raise UsernameAlreadyExistsException("User with the same username already exists.")
         if existingEmail is not None:

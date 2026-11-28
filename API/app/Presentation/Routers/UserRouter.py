@@ -6,7 +6,6 @@ from app.DataAccess.Models.User import User
 from app.Business.Services.UserService import UserService
 from app.Business.Exceptions.UserException import (
     UserNotFoundException,
-    UserIdAlreadyExistsException,
     UsernameAlreadyExistsException,
     EmailAlreadyExistsException
 )
@@ -25,15 +24,11 @@ def convert_to_response(user: User) -> UserResponse:
 
 def convert_to_model(dto: UserCreate) -> User:
     return User(
-        id=dto.id,
         username=dto.username,
         email=dto.email,
-        passwordHash=dto.passwordHash,
+        password=dto.password,
         firstName=dto.firstName,
-        lastName=dto.lastName,
-        role=dto.role,
-        createdAt=dto.createdAt,
-        updatedAt=dto.updatedAt
+        lastName=dto.lastName
     )
 
 router = APIRouter(prefix="/users", tags=["Users"])
@@ -48,8 +43,7 @@ def createUser(
     service: UserService = Depends(retrive_service)):
     try:
         return service.create_user(convert_to_model(data))
-    except (UserIdAlreadyExistsException,
-            UsernameAlreadyExistsException,
+    except (UsernameAlreadyExistsException,
             EmailAlreadyExistsException) as error:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

@@ -5,7 +5,6 @@ class UserRepository:
 
     def __init__(self, users: Optional[list[User]] = None):
         self._users = users if users is not None else []
-        self._next_id = 60
 
     def retrieve_all(self) -> list[User]:
         return self._users.copy()
@@ -29,8 +28,6 @@ class UserRepository:
         return None
 
     def create(self, user: User) -> User:
-        user.id = self._next_id
         self._users.append(user)
-        self._next_id += 10    
         return user
     

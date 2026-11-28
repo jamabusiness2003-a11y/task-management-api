@@ -18,7 +18,7 @@ entity "Users" as Users {
     --
     username : VARCHAR(50)
     email : VARCHAR(255)
-    password_hash : VARCHAR(255)
+    password : VARCHAR(255)
     first_name : VARCHAR(100)
     last_name : VARCHAR(100)
     role : ENUM('registered_user','administrator','support_staff')
