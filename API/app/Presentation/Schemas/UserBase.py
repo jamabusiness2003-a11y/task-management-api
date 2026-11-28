@@ -11,5 +11,5 @@ class UserBase(BaseModel):
     firstName : str = Field(min_length=1, max_length=100)
     lastName : str = Field(min_length=1, max_length=100)
     role : Role
-    createdAt : datetime
+    createdAt : datetime | None = None
     updatedAt: datetime | None = None

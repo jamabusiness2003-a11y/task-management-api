@@ -21,11 +21,9 @@ class UserRule:
             raise ValueError("Last name is required.")
         
     @staticmethod
-    def validate_email(email: str):
-        if not email.strip():
-            raise ValueError("Email is required.")
+    def validate_email_format(email: str):
 
         pattern = r'[A-Za-z0-9]+@[\w]+\.[\w]+'
 
         if not re.match(pattern, email):
-            raise ValueError("Email is invalid.")
+            raise ValueError("Email has an invalid format.")
