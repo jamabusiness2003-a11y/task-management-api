@@ -8,17 +8,24 @@ class UserRule:
             raise ValueError("Username is required.")
 
     @staticmethod
-    def validate_password(password: str):
-        if not password.strip():
-            raise ValueError("Password is required.")
+    def validate_password_format(password: str):
+        if len(password) < 10:
+            raise ValueError("Password must contain at least 10 characters.")
 
-    @staticmethod
-    def validate_name(firstName: str, lastName: str):
-        if not firstName.strip():
-            raise ValueError("First name is required.")
+        if not re.search(r"[A-Z]", password):
+            raise ValueError("Password must contain at least one uppercase letter.")
 
-        if not lastName.strip():
-            raise ValueError("Last name is required.")
+        if not re.search(r"[a-z]", password):
+            raise ValueError("Password must contain at least one lowercase letter.")
+
+        if not re.search(r"\d", password):
+            raise ValueError("Password must contain at least one digit.")
+
+        if not re.search(r"[!@#$%^&*(),.?\":{}|<>_\-+=]", password):
+            raise ValueError("Password must contain at least one special character.")
+
+        if re.search(r"\s", password):
+            raise ValueError("Password must not contain whitespace.")
         
     @staticmethod
     def validate_email_format(email: str):

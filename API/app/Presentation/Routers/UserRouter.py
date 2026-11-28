@@ -49,6 +49,11 @@ def createUser(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(error)
         ) from error
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error)
+        ) from error
 
 @router.get("/{user_id}", response_model=UserResponse)
 def retrieveUserById(
