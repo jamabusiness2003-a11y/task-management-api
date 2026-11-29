@@ -13,12 +13,12 @@ skinparam entity {
 ' =========================
 ' USERS
 ' =========================
-entity "Users" as Users {
+entity "User" as User {
     * id : BIGINT <<PK>>
     --
     username : VARCHAR(50)
     email : VARCHAR(255)
-    password : VARCHAR(255)
+    password_hash : VARCHAR(255)
     first_name : VARCHAR(100)
     last_name : VARCHAR(100)
     role : ENUM('registered_user','administrator','support_staff')
@@ -29,7 +29,7 @@ entity "Users" as Users {
 ' =========================
 ' PROJECTS
 ' =========================
-entity "Projects" as Projects {
+entity "Project" as Project {
     * id : BIGINT <<PK>>
     --
     name : VARCHAR(150)
@@ -42,7 +42,7 @@ entity "Projects" as Projects {
 ' =========================
 ' CATEGORIES
 ' =========================
-entity "Categories" as Categories {
+entity "Categorie" as Categorie {
     * id : BIGINT <<PK>>
     --
     name : VARCHAR(100)
@@ -52,7 +52,7 @@ entity "Categories" as Categories {
 ' =========================
 ' TASKS
 ' =========================
-entity "Tasks" as Tasks {
+entity "Task" as Task {
     * id : BIGINT <<PK>>
     --
     title : VARCHAR(200)
@@ -69,7 +69,7 @@ entity "Tasks" as Tasks {
 ' =========================
 ' LABELS
 ' =========================
-entity "Labels" as Labels {
+entity "Label" as Label {
     * id : BIGINT <<PK>>
     --
     name : VARCHAR(100)
@@ -81,7 +81,7 @@ entity "Labels" as Labels {
 ' TASK LABELS
 ' JUNCTION TABLE
 ' =========================
-entity "TaskLabels" as TaskLabels {
+entity "TaskLabel" as TaskLabel {
     * task_id : BIGINT <<PK, FK>>
     * label_id : BIGINT <<PK, FK>>
 }
@@ -89,7 +89,7 @@ entity "TaskLabels" as TaskLabels {
 ' =========================
 ' TASK ASSIGNMENTS
 ' =========================
-entity "TaskAssignments" as TaskAssignments {
+entity "TaskAssignment" as TaskAssignment {
     * id : BIGINT <<PK>>
     --
     task_id : BIGINT <<FK>>
@@ -100,7 +100,7 @@ entity "TaskAssignments" as TaskAssignments {
 ' =========================
 ' COMMENTS
 ' =========================
-entity "Comments" as Comments {
+entity "Comment" as Comment {
     * id : BIGINT <<PK>>
     --
     content : TEXT
@@ -113,7 +113,7 @@ entity "Comments" as Comments {
 ' =========================
 ' NOTIFICATIONS
 ' =========================
-entity "Notifications" as Notifications {
+entity "Notification" as Notification {
     * id : BIGINT <<PK>>
     --
     user_id : BIGINT <<FK>>
@@ -127,25 +127,25 @@ entity "Notifications" as Notifications {
 ' RELATIONSHIPS
 ' =========================
 
-Users ||--o{ Projects 
+User ||--o{ Project 
 
-Projects ||--o{ Tasks 
+Project ||--o{ Task 
 
-Categories ||--o{ Tasks 
+Categorie ||--o{ Task
 
-Projects ||--o{ Labels 
+Project ||--o{ Label 
 
-Tasks ||--o{ TaskLabels 
-Labels ||--o{ TaskLabels 
+Task ||--o{ TaskLabel 
+Label ||--o{ TaskLabel 
 
-Users ||--o{ TaskAssignments 
-Tasks ||--o{ TaskAssignments 
+User ||--o{ TaskAssignment 
+Task ||--o{ TaskAssignment 
 
-Tasks ||--o{ Comments 
-Users ||--o{ Comments 
+Task ||--o{ Comment 
+User ||--o{ Comment 
 
-Users ||--o{ Notifications 
-Tasks |o--o{ Notifications 
+User ||--o{ Notification 
+Task |o--o{ Notification 
 
 @enduml
 

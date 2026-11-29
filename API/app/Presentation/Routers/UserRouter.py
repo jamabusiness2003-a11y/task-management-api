@@ -11,6 +11,10 @@ from app.Business.Exceptions.UserException import (
 )
 
 def convert_to_response(user: User) -> UserResponse:
+
+    if user.id is None:
+        raise ValueError("Cannot create a response for an unregistered user.")
+
     return UserResponse(
         id=user.id,
         username=user.username,

@@ -2,7 +2,6 @@ from enum import Enum
 from datetime import datetime, timezone
 from typing import Optional
 from dataclasses import dataclass, field
-from itertools import count
 
 class Role(Enum):
     REGISTERED_USER = "registered_user"
@@ -11,7 +10,7 @@ class Role(Enum):
 
 @dataclass
 class User:
-    id: int = field(default_factory=count(start=10, step=10).__next__, init=False)
+    id: Optional[int] = field(default=None, init=False)
     username: str
     email: str
     password: str
