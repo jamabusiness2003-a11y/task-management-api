@@ -7,6 +7,7 @@ from app.Business.Exceptions.UserException import (
 )
 from app.Business.BusinessRules.UserRule import UserRule
 from typing import Optional
+from dataclasses import replace
 
 #import bcrypt
 
@@ -50,3 +51,45 @@ class UserService:
         #user.password = self._password_hashing(user.password)
 
         return self._user_repository.create(user)
+
+    def replace_user(self, user_id: int, user: User) -> tuple[User, bool]:
+
+        UserRule.validate_email_format(user.email)
+        UserRule.validate_password_format(user.password)
+
+        user.id = user_id
+
+        unique_username = self._user_repository.retrieve_by_username(user.username)
+        unique_email = self._user_repository.retrieve_by_email(user.email)
+
+        if unique_username is not None and unique_username.id != user_id:
+            raise UsernameAlreadyExistsException("User with the same username already exists.")
+        if unique_email is not None and unique_email.id != user_id:
+            raise EmailAlreadyExistsException("User with the same email already exists.")
+
+        existing = self._user_repository.retrieve_by_id(user_id)
+
+        if existing is None:
+            return self._user_repository.create(user), True
+        return self._user_repository.replace(user), False
+
+    def update_user(self, user_id: int, modifications: dict) -> User:
+
+        existing = self._user_repository.retrieve_by_id(user_id)
+
+        if existing is None:
+            raise UserNotFoundException("User Not Found.")
+
+        user_modify = replace(existing, **modifications)
+
+        user_modify.id = existing.id
+
+        unique_username = self._user_repository.retrieve_by_username(user_modify.username)
+        unique_email = self._user_repository.retrieve_by_email(user_modify.email)
+
+        if unique_username is not None and unique_username.id != user_id:
+            raise UsernameAlreadyExistsException("User with the same username already exists.")
+        if unique_email is not None and unique_email.id != user_id:
+            raise EmailAlreadyExistsException("User with the same email already exists.")
+
+        return self._user_repository.update(user_modify)

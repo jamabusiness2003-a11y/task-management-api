@@ -1,6 +1,10 @@
 from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi.responses import JSONResponse
 from app.dependence import retrive_service
-from app.Presentation.Schemas.UserSchema import UserCreate
+from app.Presentation.Schemas.UserSchema import (
+    UserCreate,
+    UserUpdate
+)
 from app.Presentation.Responses.UserResponse import UserResponse
 from app.DataAccess.Models.User import User
 from app.Business.Services.UserService import UserService
@@ -68,5 +72,50 @@ def retrieveUserById(
     except UserNotFoundException as error:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, 
+            detail=str(error)
+        ) from error
+
+@router.put("/{user_id}", response_model=UserResponse)
+def replaceUser(
+    user_id: int,
+    data: UserCreate,
+    service: UserService = Depends(retrive_service)):
+    try:
+        user, created = service.replace_user(user_id, convert_to_model(data))
+    except (UsernameAlreadyExistsException,
+            EmailAlreadyExistsException) as error:        
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error)
+        ) from error
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error)
+        ) from error
+
+    response = convert_to_response(user)
+    return JSONResponse(
+        content=response.model_dump(mode="json"),
+        status_code=status.HTTP_201_CREATED if created else status.HTTP_200_OK
+    )
+
+@router.patch("/{user_id}", response_model=UserResponse)
+def updateUser(
+    user_id: int,
+    new_user: UserUpdate,
+    service: UserService = Depends(retrive_service)):
+    try:
+        modifications = new_user.model_dump(exclude_unset=True)
+        return service.update_user(user_id, modifications)
+    except (UsernameAlreadyExistsException,
+            EmailAlreadyExistsException) as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error)
+        ) from error
+    except UserNotFoundException as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
             detail=str(error)
         ) from error
