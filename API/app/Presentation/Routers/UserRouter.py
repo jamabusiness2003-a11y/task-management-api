@@ -119,3 +119,15 @@ def updateUser(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(error)
         ) from error
+
+@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def deleteUser(
+    user_id: int,
+    service: UserService = Depends(retrive_service)):
+    try:
+        service.delete_user(user_id)
+    except UserNotFoundException as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error)
+        ) from error

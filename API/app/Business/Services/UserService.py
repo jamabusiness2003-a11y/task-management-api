@@ -93,3 +93,7 @@ class UserService:
             raise EmailAlreadyExistsException("User with the same email already exists.")
 
         return self._user_repository.update(user_modify)
+
+    def delete_user(self, user_id: int) -> None:
+        self.retrieve_user_by_id(user_id)
+        self._user_repository.delete(user_id)

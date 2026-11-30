@@ -43,3 +43,11 @@ class UserRepository:
                 self._users[index] = user
                 return user
         raise ValueError("User missing from storage at time of modification.")
+
+    def delete(self, user_id: int) -> None:
+        for index, existing in enumerate(self._users):
+            if existing.id == user_id:
+                self._users.pop(index)
+                return
+        raise ValueError("User missing from storage at time of deletion.")
+            
