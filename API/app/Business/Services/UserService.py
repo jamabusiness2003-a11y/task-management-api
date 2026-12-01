@@ -8,6 +8,7 @@ from app.Business.Exceptions.UserException import (
 from app.Business.BusinessRules.UserRule import UserRule
 from typing import Optional
 from dataclasses import replace
+from datetime import datetime, timezone
 
 #import bcrypt
 
@@ -83,6 +84,8 @@ class UserService:
         user_modify = replace(existing, **modifications)
 
         user_modify.id = existing.id
+
+        user_modify.updatedAt = datetime.now(timezone.utc)
 
         unique_username = self._user_repository.retrieve_by_username(user_modify.username)
         unique_email = self._user_repository.retrieve_by_email(user_modify.email)
