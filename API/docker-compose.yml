@@ -1,5 +1,7 @@
+name: api-2
 services:
   tasks_management_api:
+    container_name: api-2
     build: .
     ports:
       - "8000:8000"
@@ -7,6 +9,7 @@ services:
       - ./app:/code/app
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
   tasks_management_tests:
+    container_name: tests-2
     build: .
     command: pytest -v
     volumes:

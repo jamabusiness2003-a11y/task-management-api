@@ -48,3 +48,22 @@ USERS: list[User] = [
         createdAt=datetime(2025, 6, 12, 12, 10, 10, tzinfo=timezone.utc)
     ),
 ]
+
+def build_user(user_id: int) -> User:
+    for index, user in enumerate(USERS, start=1):
+        user.id = index * 10
+
+    reference = next(
+        user for user in USERS
+        if user.id == user_id
+    )
+
+    return User(
+        username=reference.username,
+        email=reference.email,
+        password=reference.password,
+        firstName=reference.firstName,
+        lastName=reference.lastName,
+        role=reference.role,
+        createdAt=reference.createdAt
+    )
