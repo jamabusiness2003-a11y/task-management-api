@@ -49,34 +49,11 @@ def verify_list_users(response, list_users):
     assert receives_by_id.keys() == expects_by_id.keys() 
 
     for user_id, user in expects_by_id.items():
-
-        received_datetime = datetime.fromisoformat(
-            receives_by_id[user_id]["createdAt"].replace("Z", "+00:00")
-        )
-
-        assert user.id == receives_by_id[user_id]["id"]
-        assert user.username == receives_by_id[user_id]["username"]
-        assert user.email == receives_by_id[user_id]["email"]
-        assert user.firstName == receives_by_id[user_id]["firstName"]
-        assert user.lastName == receives_by_id[user_id]["lastName"]
-        assert user.role.value == receives_by_id[user_id]["role"]
-        assert user.createdAt == received_datetime
-        assert user.updatedAt == receives_by_id[user_id]["updatedAt"]
+        validate_user_info(user, receives_by_id[user_id])
 
 @then("the response contains the user's informations")
 def verify_user_info(user_data, response):
     user_receive = response.json()
 
-    received_datetime = datetime.fromisoformat(
-        user_receive["createdAt"].replace("Z", "+00:00")
-    )
-
-    assert user_data.id == user_receive["id"]
-    assert user_data.username == user_receive["username"]
-    assert user_data.email == user_receive["email"]
-    assert user_data.firstName == user_receive["firstName"]
-    assert user_data.lastName == user_receive["lastName"]
-    assert user_data.role.value == user_receive["role"]
-    assert user_data.createdAt == received_datetime
-    assert user_data.updatedAt == user_receive["updatedAt"]
+    validate_user_info(user_data, user_receive)
     
