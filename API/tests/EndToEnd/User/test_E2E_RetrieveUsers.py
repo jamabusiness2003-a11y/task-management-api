@@ -4,24 +4,64 @@ from tests.EndToEnd.User.DataTest.data import USERS, build_user
 from copy import deepcopy
 from datetime import datetime
 
+from tests.EndToEnd.User.Steps.CommonCollectionSteps import *
+from tests.EndToEnd.User.Steps.CommonUserSteps import *
 
 scenarios_path = Path(__file__).parent / "Functionalities" / "RetrieveUsers.feature"
 scenarios(str(scenarios_path))
 
-@given(parsers.parse("an existing user with the identifier {id:d}"), target_fixture="user_data")
-def prepare_existing_user(repo_test, id):
-    user = build_user(id)
-    created_user = repo_test.create(user)
+@given("users exist in the system", target_fixture="list_users")
+def preprare_existing_users(repo_test):
+    list_users = []
 
-    return deepcopy(created_user)
+    for reference in USERS:
+        if reference.id is not None:
+            user = build_user(reference.id)
+            repo_test.create(user)
+            list_users.append(user)
+            
+    return list_users
+
+@when("i retrieve the list of users", target_fixture="response")
+def retrieve_users(client):
+    return client.get("/users")
 
 @when(parsers.parse("i retrieve the user with the identifier {id:d}"), target_fixture="response")
 def retrieve_user_by_id(client, id):
     return client.get(f"/users/{id}")
 
-@then(parsers.parse("the return code is {code:d}"))
-def return_code(response, code):
-    assert response.status_code == code
+@then("the response contains the list of all users")
+def verify_list_users(response, list_users):
+    users_receives = response.json()
+    assert len(users_receives) == len(list_users)
+
+    expects_by_id = {
+        user.id: user
+        for user in list_users
+    }
+
+    receives_by_id = {
+        user["id"]: user
+        for user in users_receives
+    }
+
+    assert len(receives_by_id) == len(users_receives)
+    assert receives_by_id.keys() == expects_by_id.keys() 
+
+    for user_id, user in expects_by_id.items():
+
+        received_datetime = datetime.fromisoformat(
+            receives_by_id[user_id]["createdAt"].replace("Z", "+00:00")
+        )
+
+        assert user.id == receives_by_id[user_id]["id"]
+        assert user.username == receives_by_id[user_id]["username"]
+        assert user.email == receives_by_id[user_id]["email"]
+        assert user.firstName == receives_by_id[user_id]["firstName"]
+        assert user.lastName == receives_by_id[user_id]["lastName"]
+        assert user.role.value == receives_by_id[user_id]["role"]
+        assert user.createdAt == received_datetime
+        assert user.updatedAt == receives_by_id[user_id]["updatedAt"]
 
 @then("the response contains the user's informations")
 def verify_user_info(user_data, response):
